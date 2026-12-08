@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+methods_brief.md
+methods_full.md
+"data/arxiv_extract.jsonl.gz" 

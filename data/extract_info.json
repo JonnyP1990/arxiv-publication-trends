@@ -1,0 +1,7 @@
+{
+  "input_file": "arxiv-metadata-oai-snapshot.json",
+  "input_sha256": "fd9d52c78984cba17b04c33fb083ec873fe9dfd28bdf887104dade76c25dd4b6",
+  "records_in": 3252452,
+  "records_with_v1_date": 3252452,
+  "latest_v1_month": "2026-11"
+}
