@@ -8,7 +8,8 @@ B  Reading load in the largest subfields in 2026: cs.AI and cs.LG (computer scie
    quant-ph (physics), math.CO (mathematics).
 C  Fractional papers per established author (first arXiv paper >= 5 years earlier).
 D  Share of papers with >= 1 established author that are solo-authored.
-E  Share of authors whose first arXiv paper is that year.
+The new-entrant series (share of authors whose first arXiv paper is that year) is no longer
+plotted, but its source data is still written to figures/figure1E_source.csv.
 
 Cell Press specs: full width 174 mm, Arial, 6-8 pt, vector PDF + 600-dpi TIFF/PNG.
 Source data for each panel is written to figures/ alongside.
@@ -79,52 +80,52 @@ def plot(ax, df, col, scale=1.0, labels=None):
                         textcoords="offset points", va="center", ha="left", fontsize=6.5, color=INK2)
 
 
-fig = plt.figure(figsize=(174 * MM, 122 * MM))
-gs = fig.add_gridspec(2, 6)
-axA, axB = fig.add_subplot(gs[0, 0:3]), fig.add_subplot(gs[0, 3:6])
-axC, axD, axE = fig.add_subplot(gs[1, 0:2]), fig.add_subplot(gs[1, 2:4]), fig.add_subplot(gs[1, 4:6])
+fig, ((axA, axB), (axC, axD)) = plt.subplots(2, 2, figsize=(174 * MM, 128 * MM))
+READ_LABEL = "Years needed to read one year\nof the subfield's papers"
 
 # A: typical subfield
 plot(axA, read, "reading_years")
-style(axA, "Years of reading to read one\nyear of one's subfield", "Reading load, median subfield")
+style(axA, READ_LABEL, "Reading load, median subfield")
 axA.set_ylim(0, None)
 axA.text(2022.4, 0.97, "ChatGPT\nreleased", transform=axA.get_xaxis_transform(),
          ha="right", va="top", fontsize=6, color=INK2)
 
 # B: worst case - largest subcategories (same colour as their field)
 WORST = [("cs.AI", "Artificial intelligence", "cs", "-", 0),
-         ("cs.LG", "Machine learning", "cs", (0, (3, 1.5)), 0),
+         ("cs.LG", "Machine learning", "cs", (0, (3, 1.5)), 0),  # dashed, darker, hollow markers
          ("quant-ph", "Quantum physics", "physics", "-", 0),
          ("math.CO", "Combinatorics", "math", "-", 0)]
 col = {g: (c, mk) for g, _, c, mk in SERIES}
 worst = sub[sub.subcat.isin([w[0] for w in WORST])]
+hB = []
 for code, name, g, ls, dy in WORST:
     c, mk = col[g]
+    hollow = code == "cs.LG"
+    if hollow:
+        c, mk = "#a8441c", "D"
     w = worst[worst.subcat == code].set_index("year").reading_years.loc[Y0:Y1]
     axB.plot(w.index, w.values, color=c, lw=1.1, ls=ls, zorder=3)
-    axB.plot(w.index, w.values, ls="none", marker=mk, ms=2.8, mfc=c, mec="white", mew=0.5, zorder=4)
-    axB.annotate(f"{name}  {w.iloc[-1]:.0f}", (w.index[-1], w.iloc[-1]), xytext=(5, dy),
-                 textcoords="offset points", va="center", ha="left", fontsize=6.5, color=INK2)
-style(axB, "Years of reading to read one\nyear of one's subfield", "Reading load, largest subfields")
+    axB.plot(w.index, w.values, ls="none", marker=mk, ms=2.6 if hollow else 2.8,
+             mfc="white" if hollow else c, mec=c if hollow else "white", mew=0.7 if hollow else 0.5, zorder=4)
+    hB.append(mpl.lines.Line2D([], [], color=c, lw=1.1, ls=ls, marker=mk, ms=3,
+                               mfc="white" if hollow else c, mec=c if hollow else "white",
+                               mew=0.7 if hollow else 0.5, label=f"{name} ({w.iloc[-1]:.0f} in 2026)"))
+style(axB, READ_LABEL, "Reading load, largest subfields")
 axB.set_ylim(0, None)
-axB.set_xlim(Y0 - 0.5, Y1 + 9)
+axB.legend(handles=hB, loc="upper left", frameon=False, fontsize=6.5, handlelength=2.6, borderaxespad=0.2)
 
 plot(axC, est_e, "papers_per_author_frac")
-style(axC, "Papers per author (fractional)", "Output, established")
+style(axC, "Papers per author\n(each paper shared among its authors)", "Papers per established author")
+
 
 plot(axD, est_e, "solo_share", 100)
-style(axD, "Solo-authored papers (%)", "Solo authorship, established")
+style(axD, "Papers with a single author (%)", "Solo authorship, established authors")
 axD.set_ylim(0, None)
 for txt, x, y in (("Mathematics", 2015.5, 27), ("Physics", 2012, 17), ("Computer science", 2013.2, 1.3)):
     axD.text(x, y, txt, fontsize=6.5, color=INK2, ha="left", va="center")
 
-plot(axE, year, "new_entrant_share", 100)
-style(axE, "First-time arXiv authors (%)", "New entrants")
-axE.set_ylim(0, None)
-
-for ax in (axC, axD, axE):
-    ax.set_xticks(range(Y0, Y1 + 1, 8))
-for ax, letter, xo in zip((axA, axB, axC, axD, axE), "ABCDE", (-0.14, -0.14, -0.3, -0.3, -0.3)):
+for ax, letter in zip((axA, axB, axC, axD), "ABCD"):
+    xo = -0.17
     ax.text(xo, 1.08, letter, transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom")
 
 handles = [mpl.lines.Line2D([], [], color=c, lw=1.1, marker=mk, ms=3, mfc=c, mec="white", mew=0.5,

@@ -8,7 +8,8 @@ Code and data for Figure 1. The figure shows that trends on arXiv that had held 
 | B | The same for the largest subfields in 2026: the two largest in computer science (cs.AI, cs.LG), and the largest in physics (quant-ph) and in mathematics (math.CO) |
 | C | Papers per established author (fractional) |
 | D | Share of established authors' papers that are solo-authored |
-| E | Share of authors who are new to arXiv |
+
+The share of authors who are new to arXiv is not plotted, but `make_figure1.py` still writes it to `figures/figure1E_source.csv` (see Robustness checks).
 
 ## Reproducing the figure
 
@@ -43,7 +44,7 @@ The extract is 159 MB.
 - **Field.** Each paper's field is taken from its primary (first-listed) category: mathematics (`math`), computer science (`cs`) or physics. Physics covers `astro-ph`, `cond-mat`, `gr-qc`, `hep-*`, `math-ph`, `nlin`, `nucl-*`, `physics` and `quant-ph`.
 - **Subfield.** A subfield is an arXiv subcategory, such as `math.CO`. For physics, a whole archive such as `quant-ph` also counts as a subfield. A paper counts towards every subcategory it lists, whether as its primary category or as a cross-list, because those are the papers a specialist sees in their daily listing. Panel A takes the median over the subcategories that exist in every year from 2010 to 2026 (40 in computer science, 32 in mathematics, 51 in physics), so the set of subfields stays the same over time.
 - **Reading load.** Papers listed in January to September, multiplied by 12/9 to give a full year, divided by 264 articles a year. In a 2012 survey of faculty at five US universities, science and social science faculty reported reading about 264 scholarly articles a year (Tenopir et al. 2015, p. 102). That figure is the mean self-reported reading in the past month, multiplied by 12. It counts reading on any topic, and "reading" means going beyond the title and abstract into the body of the article. The median was lower, 15 articles a month (about 180 a year), so 264 is a generous upper bound on what one person can read in their own subfield.
-- **Author identity.** Author names come from arXiv's `authors_parsed` field, with accents and punctuation removed and letters lower-cased. Panels C and D use surname plus all forenames. Panel E uses surname plus first initial, which counts fewer people as new; `figure1E_source.csv` also gives the full-name version. The first key tends to split one person into several when their name is written in different ways; the second tends to merge different people who share a surname and initial. arXiv has no author identifiers, so no key is exact.
+- **Author identity.** Author names come from arXiv's `authors_parsed` field, with accents and punctuation removed and letters lower-cased. Panels C and D use surname plus all forenames. The new-entrant series uses surname plus first initial, which counts fewer people as new; `figure1E_source.csv` also gives the full-name version. The first key tends to split one person into several when their name is written in different ways; the second tends to merge different people who share a surname and initial. arXiv has no author identifiers, so no key is exact.
 - **Established author.** An author whose first arXiv paper, in any category back to 1991, was posted at least five years before the year in question. The cut-off moves with each year, so the group is defined the same way every year.
 - **Papers per author (fractional).** Each paper is divided equally among its *n* authors (1/*n* each). The credit given to established authors is then divided by the number of distinct established authors.
 - **Solo share.** Among papers with at least one established author, the share that have exactly one author.
@@ -66,7 +67,7 @@ The extract is 159 MB.
 
 - Author name keys are approximate (see above, and the name-key check under Robustness checks).
 - From 31 October 2025, arXiv's computer science section stopped accepting review and position papers unless they have passed peer review. If this has any effect, it lowers computer science output in 2026.
-- arXiv is moderated, and new authors need an endorsement before they can post. This may limit how fast new entrants can grow (panel E).
+- arXiv is moderated, and new authors need an endorsement before they can post. This may limit how fast new entrants can grow.
 - The rise in reading load from 2010 to 2015 partly reflects mathematicians and physicists adopting arXiv during that period.
 - These are descriptive counts. They do not show that AI tools caused the 2026 changes.
 
